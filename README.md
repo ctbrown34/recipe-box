@@ -4,6 +4,8 @@ A small family recipe database. Load a recipe from a link, photos (handwritten c
 or pasted text, check it, and save it. Looking one up shows only the ingredients and instructions.
 Nothing appears here unless someone on the member list saved it.
 
+**Site:** https://recipe-box-mocha-three.vercel.app
+
 ## Using it
 
 - **Find a recipe:** open the site and type in the search box. No login needed.
