@@ -27,7 +27,7 @@ add something like this to your Claude preferences:
 4. For photos, pasted text, and sites without built-in recipe data, add an `ANTHROPIC_API_KEY`
    secret under **Edge Functions → Secrets** (billed by Anthropic per use).
 5. Copy `web/config.example.js` to `web/config.js`, fill it in, and deploy `web/` to any static host
-   (for example `vercel deploy --prod` from inside `web/`).
+   (on Vercel: root directory `web`, with `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` set).
 
 ## Adding a family member
 
