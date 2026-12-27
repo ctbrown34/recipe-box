@@ -1,0 +1,32 @@
+-- Recipe Box. Anyone with the site can read; only listed members can write.
+create table public.recipe_members (
+  email text primary key check (email = lower(email)),
+  added_at timestamptz not null default now()
+);
+alter table public.recipe_members enable row level security;
+revoke all on public.recipe_members from anon, authenticated;
+grant select on public.recipe_members to authenticated;
+create policy recipe_members_self on public.recipe_members for select to authenticated
+  using (email = lower(coalesce((select auth.jwt()) ->> 'email', '')));
+
+create table public.recipes (
+  id bigint generated always as identity primary key,
+  title text not null check (length(trim(title)) between 1 and 200),
+  ingredients text[] not null check (cardinality(ingredients) between 1 and 200),
+  instructions text[] not null check (cardinality(instructions) between 1 and 200),
+  source_url text check (source_url ~* '^https?://'),
+  created_at timestamptz not null default now()
+);
+alter table public.recipes enable row level security;
+revoke all on public.recipes from anon, authenticated;
+grant select on public.recipes to anon, authenticated;
+grant insert, update, delete on public.recipes to authenticated;
+create policy recipes_read on public.recipes for select to anon, authenticated using (true);
+create policy recipes_add on public.recipes for insert to authenticated
+  with check (exists (select 1 from public.recipe_members));
+create policy recipes_edit on public.recipes for update to authenticated
+  using (exists (select 1 from public.recipe_members)) with check (exists (select 1 from public.recipe_members));
+create policy recipes_remove on public.recipes for delete to authenticated
+  using (exists (select 1 from public.recipe_members));
+
+comment on table public.recipes is 'Family Recipe Box. When asked for a recipe, search title and ingredients here (ilike) and reply with only the title, ingredients and instructions (no commentary). Only return recipes stored here; if none match, say so. Instruction lines ending in a colon are section headings.';

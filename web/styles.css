@@ -1,0 +1,31 @@
+:root { color-scheme: light dark; --bg: #fbf8f3; --fg: #2b2520; --muted: #7a6f64; --line: #e4dbcd; --card: #fff; --accent: #a8482a; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1815; --fg: #eee6da; --muted: #a89d8f; --line: #3a342d; --card: #25211d; --accent: #e08a66; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, sans-serif; }
+header, main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+nav { display: flex; gap: 1rem; align-items: center; }
+.brand { font-weight: 700; font-size: 1.2rem; text-decoration: none; color: var(--fg); }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: Georgia, serif; line-height: 1.25; }
+h2 { border-bottom: 1px solid var(--line); padding-bottom: .25rem; }
+input, textarea, button { font: inherit; color: inherit; }
+input, textarea { width: 100%; padding: .6rem .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+button { padding: .6rem 1rem; border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); cursor: pointer; }
+button:disabled { opacity: .5; cursor: wait; }
+button.plain { background: none; color: var(--accent); padding: 0; text-decoration: underline; }
+label { display: block; margin: 1rem 0 .25rem; font-weight: 600; }
+form > button { margin-top: .75rem; }
+.row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.row input { flex: 1; min-width: 12rem; width: auto; }
+#results { list-style: none; padding: 0; }
+#results li { padding: .7rem 0; border-bottom: 1px solid var(--line); }
+#results a { text-decoration: none; color: var(--fg); display: block; }
+.ingredients li, ol li { margin-bottom: .35rem; }
+.actions { display: flex; gap: 1.5rem; margin-top: 2rem; }
+.danger { color: #c0392b !important; }
+.muted { color: var(--muted); overflow-wrap: anywhere; }
+#status:empty { display: none; }
+#status.error { color: #c0392b; }
+@media print { header, .actions, #status { display: none; } body { background: #fff; color: #000; } }

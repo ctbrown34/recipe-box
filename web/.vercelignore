@@ -1,0 +1,2 @@
+# Present so Vercel uploads config.js (which git ignores).
+.vercel

@@ -1,0 +1,50 @@
+# Recipe Box
+
+A small family recipe database. Load a recipe from a link, photos (handwritten card, cookbook, magazine)
+or pasted text, check it, and save it. Looking one up shows only the ingredients and instructions.
+Nothing appears here unless someone on the member list saved it.
+
+## Using it
+
+- **Find a recipe:** open the site and type in the search box. No login needed.
+- **Add one:** sign in, choose *Add recipe*, then give it a link, up to 4 photos, or text.
+  Check the draft (especially amounts read from handwriting; unreadable words show as `[unclear]`) and save.
+
+## Ask Claude instead
+
+With the Supabase connector enabled in Claude, you can ask for a recipe in chat. To make Claude look here,
+add something like this to your Claude preferences:
+
+> When I ask for a recipe, search the `public.recipes` table in my Supabase project (title and ingredients)
+> and reply with only the title, ingredients and instructions. If it isn't there, say so.
+
+## Set up your own
+
+1. In a Supabase project, run [`supabase/schema.sql`](supabase/schema.sql), then add yourself:
+   `insert into public.recipe_members (email) values ('you@example.com');`
+2. In **Authentication**, turn off public sign-ups and add each person with **Add user**.
+3. Deploy the function: `supabase functions deploy recipe-import`
+4. For photos, pasted text, and sites without built-in recipe data, add an `ANTHROPIC_API_KEY`
+   secret under **Edge Functions → Secrets** (billed by Anthropic per use).
+5. Copy `web/config.example.js` to `web/config.js`, fill it in, and deploy `web/` to any static host
+   (for example `vercel deploy --prod` from inside `web/`).
+
+## Adding a family member
+
+Add them under **Authentication → Users → Add user** (auto-confirm on), then:
+
+```sql
+insert into public.recipe_members (email) values ('their-email-in-lowercase');
+```
+
+Delete the row to take access away.
+
+## Development
+
+```
+node --test test/parse.test.ts
+node test/serve.mjs
+```
+
+`web/vendor/supabase.js` is [supabase-js](https://github.com/supabase/supabase-js) 2.121.0 (MIT),
+served locally so the site loads no third-party scripts.

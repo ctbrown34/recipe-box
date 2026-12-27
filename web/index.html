@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Recipe Box</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <a href="#/" class="brand">Recipe Box</a>
+    <nav>
+      <a href="#/add" id="add-link" hidden>Add recipe</a>
+      <a href="#/signin" id="signin-link">Sign in</a>
+      <button id="signout" class="plain" hidden>Sign out</button>
+    </nav>
+  </header>
+  <main>
+    <p id="status" role="status"></p>
+
+    <section id="view-list" hidden>
+      <input id="search" type="search" placeholder="Ask for a recipe: lasagna, banana bread, chicken lemon…" aria-label="Search recipes">
+      <ul id="results"></ul>
+    </section>
+
+    <section id="view-recipe" hidden>
+      <h1 id="r-title"></h1>
+      <h2>Ingredients</h2>
+      <ul id="r-ingredients" class="ingredients"></ul>
+      <h2>Instructions</h2>
+      <div id="r-instructions"></div>
+      <p class="actions" id="r-actions" hidden>
+        <button id="edit" class="plain">Edit</button>
+        <button id="delete" class="plain danger">Delete</button>
+      </p>
+    </section>
+
+    <section id="view-add" hidden>
+      <h1>Add a recipe</h1>
+      <form id="f-url">
+        <label for="url">From a link</label>
+        <div class="row">
+          <input id="url" type="url" placeholder="https://…" required>
+          <button>Get recipe</button>
+        </div>
+      </form>
+      <form id="f-photo">
+        <label for="photos">From photos (handwritten card, cookbook, article; up to 4)</label>
+        <div class="row">
+          <input id="photos" type="file" accept="image/*" multiple required>
+          <button>Read photos</button>
+        </div>
+      </form>
+      <form id="f-text">
+        <label for="text">From pasted text</label>
+        <textarea id="text" rows="5" required></textarea>
+        <button>Read text</button>
+      </form>
+    </section>
+
+    <section id="view-edit" hidden>
+      <h1>Check it, then save</h1>
+      <form id="f-save">
+        <label for="e-title">Title</label>
+        <input id="e-title" maxlength="200" required>
+        <label for="e-ingredients">Ingredients, one per line</label>
+        <textarea id="e-ingredients" rows="12" required></textarea>
+        <label for="e-instructions">Instructions, one step per line (a line ending in “:” is a heading)</label>
+        <textarea id="e-instructions" rows="14" required></textarea>
+        <p id="e-source" class="muted"></p>
+        <div class="row">
+          <button>Save recipe</button>
+          <a href="#/">Cancel</a>
+        </div>
+      </form>
+    </section>
+
+    <section id="view-signin" hidden>
+      <h1>Sign in to add recipes</h1>
+      <form id="f-signin">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button>Sign in</button>
+      </form>
+    </section>
+  </main>
+  <script src="vendor/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
