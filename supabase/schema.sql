@@ -15,6 +15,8 @@ create table public.recipes (
   ingredients text[] not null check (cardinality(ingredients) between 1 and 200),
   instructions text[] not null check (cardinality(instructions) between 1 and 200),
   source_url text check (source_url ~* '^https?://'),
+  category text not null default 'Other',
+  keywords text[] not null default '{}',
   created_at timestamptz not null default now()
 );
 alter table public.recipes enable row level security;
@@ -29,4 +31,15 @@ create policy recipes_edit on public.recipes for update to authenticated
 create policy recipes_remove on public.recipes for delete to authenticated
   using (exists (select 1 from public.recipe_members));
 
-comment on table public.recipes is 'Family Recipe Box. When asked for a recipe, search title and ingredients here (ilike) and reply with only the title, ingredients and instructions (no commentary). Only return recipes stored here; if none match, say so. Instruction lines ending in a colon are section headings.';
+-- One-time sign-up links, used by the recipe-join function.
+create table public.recipe_invites (
+  token_hash text primary key,
+  email text not null,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '14 days',
+  used_at timestamptz
+);
+alter table public.recipe_invites enable row level security;
+revoke all on public.recipe_invites from anon, authenticated;
+
+comment on table public.recipes is 'Family Recipe Box. When asked for a recipe, search title, category, keywords and ingredients here (ilike) and reply with only the title, ingredients and instructions (no commentary). Only return recipes stored here; if none match, say so. Instruction lines ending in a colon are section headings.';

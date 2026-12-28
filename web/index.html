@@ -16,12 +16,15 @@
       <button id="signout" class="plain" hidden>Sign out</button>
     </nav>
   </header>
+  <div class="searchbar">
+    <input id="search" type="search" placeholder="Search: lasagna, soup, chicken, holiday…" aria-label="Search recipes">
+  </div>
   <main>
     <p id="status" role="status"></p>
 
     <section id="view-list" hidden>
-      <input id="search" type="search" placeholder="Ask for a recipe: lasagna, banana bread, chicken lemon…" aria-label="Search recipes">
-      <ul id="results"></ul>
+      <div id="categories" class="chips" aria-label="Categories"></div>
+      <div id="results"></div>
     </section>
 
     <section id="view-recipe" hidden>
@@ -68,11 +71,25 @@
         <textarea id="e-ingredients" rows="12" required></textarea>
         <label for="e-instructions">Instructions, one step per line (a line ending in “:” is a heading)</label>
         <textarea id="e-instructions" rows="14" required></textarea>
+        <label for="e-category">Category</label>
+        <select id="e-category"></select>
+        <label for="e-keywords">Search keywords, separated by commas</label>
+        <input id="e-keywords">
         <p id="e-source" class="muted"></p>
         <div class="row">
           <button>Save recipe</button>
           <a href="#/">Cancel</a>
         </div>
+      </form>
+    </section>
+
+    <section id="view-join" hidden>
+      <h1>Set up your login</h1>
+      <p>Choose a password for Recipe Box. Use one you don't use anywhere else.</p>
+      <form id="f-join">
+        <label for="j-password">New password (at least 10 characters)</label>
+        <input id="j-password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
+        <button>Create my login</button>
       </form>
     </section>
 

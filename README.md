@@ -8,7 +8,8 @@ Nothing appears here unless someone on the member list saved it.
 
 ## Using it
 
-- **Find a recipe:** open the site and type in the search box. No login needed.
+- **Find a recipe:** open the site and use the search bar at the top, or pick a category. Search covers titles,
+  categories, keywords and ingredients. No login needed.
 - **Add one:** sign in, choose *Add recipe*, then give it a link, up to 4 photos, or text.
   Check the draft (especially amounts read from handwriting; unreadable words show as `[unclear]`) and save.
 
@@ -17,7 +18,7 @@ Nothing appears here unless someone on the member list saved it.
 With the Supabase connector enabled in Claude, you can ask for a recipe in chat. To make Claude look here,
 add something like this to your Claude preferences:
 
-> When I ask for a recipe, search the `public.recipes` table in my Supabase project (title and ingredients)
+> When I ask for a recipe, search the `public.recipes` table in my Supabase project (title, category, keywords, ingredients)
 > and reply with only the title, ingredients and instructions. If it isn't there, say so.
 
 ## Set up your own
@@ -25,7 +26,8 @@ add something like this to your Claude preferences:
 1. In a Supabase project, run [`supabase/schema.sql`](supabase/schema.sql), then add yourself:
    `insert into public.recipe_members (email) values ('you@example.com');`
 2. In **Authentication**, turn off public sign-ups and add each person with **Add user**.
-3. Deploy the function: `supabase functions deploy recipe-import`
+3. Deploy the functions: `supabase functions deploy recipe-import` and
+   `supabase functions deploy recipe-join --no-verify-jwt`
 4. For photos, pasted text, and sites without built-in recipe data, add an `ANTHROPIC_API_KEY`
    secret under **Edge Functions → Secrets** (billed by Anthropic per use).
 5. Copy `web/config.example.js` to `web/config.js`, fill it in, and deploy `web/` to any static host
@@ -33,13 +35,20 @@ add something like this to your Claude preferences:
 
 ## Adding a family member
 
-Add them under **Authentication → Users → Add user** (auto-confirm on), then:
+Make a one-time sign-up link (good for 14 days). Run this, then send them
+`https://YOUR-SITE/#/join/<token>`:
 
 ```sql
-insert into public.recipe_members (email) values ('their-email-in-lowercase');
+with t as (select replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '') as token),
+ins as (
+  insert into public.recipe_invites (token_hash, email)
+  select encode(sha256(convert_to(token, 'UTF8')), 'hex'), 'their-email-in-lowercase' from t
+)
+select token from t;
 ```
 
-Delete the row to take access away.
+They choose their own password. Public sign-up stays off. Delete their row in `public.recipe_members`
+to take access away.
 
 ## Development
 

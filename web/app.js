@@ -3,7 +3,13 @@ const $ = (id) => document.getElementById(id);
 const config = window.RECIPE_CONFIG;
 const db = supabase.createClient(config.supabaseUrl, config.supabaseKey);
 
+const CATEGORIES = [
+  "Soups & Stews", "Mains", "Sides", "Salads", "Breakfast", "Breads & Baking",
+  "Desserts", "Appetizers & Snacks", "Sauces & Extras", "Drinks", "Other",
+];
+
 let recipes = [];
+let picked = ""; // category chip
 let canEdit = false;
 let draft = null; // what the edit form is working on
 
@@ -20,7 +26,7 @@ const el = (tag, text) => {
 
 async function load() {
   const { data, error } = await db.from("recipes")
-    .select("id,title,ingredients,instructions,source_url").order("title");
+    .select("id,title,ingredients,instructions,source_url,category,keywords").order("title");
   if (error) return say("Couldn't load recipes. Refresh to try again.", true);
   recipes = data;
 }
@@ -39,24 +45,50 @@ async function checkMember() {
 
 function renderList() {
   const words = $("search").value.toLowerCase().split(/\s+/).filter(Boolean);
-  // Title matches come first, then recipes that only match on ingredients.
+  // Title matches come first, then category and keyword matches, then ingredients only.
   const hits = recipes
     .map((r) => {
       const title = r.title.toLowerCase();
-      const all = `${title} ${r.ingredients.join(" ").toLowerCase()}`;
-      return { r, match: words.every((w) => all.includes(w)), score: words.filter((w) => title.includes(w)).length };
+      const tags = `${r.category} ${r.keywords.join(" ")}`.toLowerCase();
+      const all = `${title} ${tags} ${r.ingredients.join(" ").toLowerCase()}`;
+      const score = words.reduce((n, w) => n + (title.includes(w) ? 10 : tags.includes(w) ? 1 : 0), 0);
+      return { r, match: words.every((w) => all.includes(w)), score };
     })
-    .filter((h) => h.match)
-    .sort((a, b) => b.score - a.score || a.r.title.localeCompare(b.r.title));
+    .filter((h) => h.match && (!picked || h.r.category === picked))
+    .sort((a, b) => b.score - a.score || a.r.title.localeCompare(b.r.title))
+    .map((h) => h.r);
 
-  $("results").replaceChildren(...hits.map(({ r }) => {
-    const item = el("li");
-    const link = el("a", r.title);
-    link.href = `#/r/${r.id}`;
-    item.append(link);
-    return item;
+  const used = CATEGORIES.filter((c) => recipes.some((r) => r.category === c));
+  $("categories").replaceChildren(...["", ...used].map((c) => {
+    const chip = el("button", c || "All");
+    chip.type = "button";
+    chip.setAttribute("aria-pressed", String(c === picked));
+    chip.onclick = () => {
+      picked = c;
+      renderList();
+    };
+    return chip;
   }));
-  if (!hits.length) $("results").append(el("li", recipes.length ? "No recipe matches that." : "No recipes yet."));
+
+  const listOf = (group) => {
+    const list = el("ul");
+    for (const r of group) {
+      const item = el("li");
+      const link = el("a", r.title);
+      link.href = `#/r/${r.id}`;
+      item.append(link);
+      list.append(item);
+    }
+    return list;
+  };
+  // While searching, show the best matches first; otherwise group by category.
+  $("results").replaceChildren(...(words.length
+    ? [listOf(hits)]
+    : used.flatMap((c) => {
+      const group = hits.filter((r) => r.category === c);
+      return group.length ? [el("h2", c), listOf(group)] : [];
+    })));
+  if (!hits.length) $("results").replaceChildren(el("p", recipes.length ? "No recipe matches that." : "No recipes yet."));
 }
 
 function renderRecipe(r) {
@@ -91,6 +123,8 @@ function openDraft(recipe) {
   $("e-title").value = recipe.title;
   $("e-ingredients").value = recipe.ingredients.join("\n");
   $("e-instructions").value = recipe.instructions.join("\n");
+  $("e-category").value = CATEGORIES.includes(recipe.category) ? recipe.category : "Other";
+  $("e-keywords").value = (recipe.keywords ?? []).join(", ");
   $("e-source").textContent = recipe.source_url ? `Source: ${recipe.source_url}` : "";
   if (location.hash === "#/edit") route();
   else location.hash = "#/edit";
@@ -115,6 +149,7 @@ function route() {
   if (page === "add" && canEdit) return show("add");
   if (page === "edit" && canEdit && draft) return show("edit");
   if (page === "signin") return show("signin");
+  if (page === "join" && id) return show("join");
   renderList();
   show("list");
 }
@@ -173,6 +208,8 @@ onSubmit("f-save", async () => {
     ingredients: lines("e-ingredients"),
     instructions: lines("e-instructions"),
     source_url: draft.source_url ?? null,
+    category: $("e-category").value,
+    keywords: $("e-keywords").value.split(",").map((k) => k.trim().toLowerCase()).filter(Boolean),
   };
   const query = draft.id ? db.from("recipes").update(row).eq("id", draft.id) : db.from("recipes").insert(row);
   const { data, error } = await query.select("id").single();
@@ -199,7 +236,29 @@ $("signout").addEventListener("click", async () => {
   route();
 });
 
-$("search").addEventListener("input", renderList);
+onSubmit("f-join", async () => {
+  const token = location.hash.split("/")[2];
+  const password = $("j-password").value;
+  const { data, error } = await db.functions.invoke("recipe-join", { body: { token, password } });
+  if (error) {
+    const detail = await error.context?.json?.().catch(() => null);
+    throw new Error(detail?.error ?? "Couldn't set up the login. Try again.");
+  }
+  const signin = await db.auth.signInWithPassword({ email: data.email, password });
+  $("f-join").reset();
+  if (signin.error) {
+    location.hash = "#/signin";
+    return say("Your login is ready. Sign in with your email and new password.");
+  }
+  await checkMember();
+  location.hash = "#/";
+});
+
+$("e-category").replaceChildren(...CATEGORIES.map((c) => el("option", c)));
+$("search").addEventListener("input", () => {
+  if (location.hash && location.hash !== "#/") location.hash = "#/";
+  else renderList();
+});
 window.addEventListener("hashchange", route);
 
 (async () => {
