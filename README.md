@@ -13,6 +13,9 @@ Nothing appears here unless someone on the member list saved it.
 - **Add one:** sign in, choose *Add recipe*, then give it a link, up to 4 photos, or text.
   Check the draft (especially amounts read from handwriting; unreadable words show as `[unclear]`) and save.
 
+- **Share one:** signed in, open a recipe and choose *Share recipe card*. The card link shows just that recipe,
+  no login needed. The owner can also make a one-time sign-up link there for someone who should get a login.
+
 ## Ask Claude instead
 
 With the Supabase connector enabled in Claude, you can ask for a recipe in chat. To make Claude look here,
@@ -24,7 +27,7 @@ add something like this to your Claude preferences:
 ## Set up your own
 
 1. In a Supabase project, run [`supabase/schema.sql`](supabase/schema.sql), then add yourself:
-   `insert into public.recipe_members (email) values ('you@example.com');`
+   `insert into public.recipe_members (email, is_owner) values ('you@example.com', true);`
 2. In **Authentication**, turn off public sign-ups and add each person with **Add user**.
 3. Deploy the functions: `supabase functions deploy recipe-import` and
    `supabase functions deploy recipe-join --no-verify-jwt`
@@ -35,7 +38,7 @@ add something like this to your Claude preferences:
 
 ## Adding a family member
 
-Make a one-time sign-up link (good for 14 days). Run this, then send them
+The owner can do this from any recipe's share section. To do it by hand, run this, then send them
 `https://YOUR-SITE/#/join/<token>`:
 
 ```sql

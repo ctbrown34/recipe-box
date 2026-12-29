@@ -28,8 +28,11 @@ form > button { margin-top: .75rem; }
 #results a { text-decoration: none; color: var(--fg); display: block; }
 .ingredients li, ol li { margin-bottom: .35rem; }
 .actions { display: flex; gap: 1.5rem; margin-top: 2rem; }
+.share { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem 1.5rem 1rem; }
+.card-only header, .card-only .searchbar { display: none; }
 .danger { color: #c0392b !important; }
 .muted { color: var(--muted); overflow-wrap: anywhere; }
 #status:empty { display: none; }
 #status.error { color: #c0392b; }
-@media print { header, .searchbar, .actions, #status { display: none; } body { background: #fff; color: #000; } }
+@media print { header, .searchbar, .actions, .share, #status { display: none; } .card { background: none; border: 0; padding: 0; } body { background: #fff; color: #000; } }

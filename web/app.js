@@ -11,6 +11,7 @@ const CATEGORIES = [
 let recipes = [];
 let picked = ""; // category chip
 let canEdit = false;
+let isOwner = false; // only the owner can give logins
 let draft = null; // what the edit form is working on
 
 const say = (message = "", isError = false) => {
@@ -34,9 +35,11 @@ async function load() {
 async function checkMember() {
   const { data: { session } } = await db.auth.getSession();
   canEdit = false;
+  isOwner = false;
   if (session) {
-    const { data } = await db.from("recipe_members").select("email").limit(1);
+    const { data } = await db.from("recipe_members").select("is_owner").limit(1);
     canEdit = !!data?.length;
+    isOwner = !!data?.[0]?.is_owner;
   }
   $("add-link").hidden = !canEdit;
   $("signin-link").hidden = !!session;
@@ -91,9 +94,10 @@ function renderList() {
   if (!hits.length) $("results").replaceChildren(el("p", recipes.length ? "No recipe matches that." : "No recipes yet."));
 }
 
-function renderRecipe(r) {
-  $("r-title").textContent = r.title;
-  $("r-ingredients").replaceChildren(...r.ingredients.map((i) => el("li", i)));
+// Fills the title and both lists; used by the recipe page ("r") and the shared card ("c").
+function fillRecipe(prefix, r) {
+  $(`${prefix}-title`).textContent = r.title;
+  $(`${prefix}-ingredients`).replaceChildren(...r.ingredients.map((i) => el("li", i)));
   // Lines ending in ":" are section headings; each section is its own numbered list.
   const parts = [];
   let list = null;
@@ -106,7 +110,35 @@ function renderRecipe(r) {
       list.append(el("li", step));
     }
   }
-  $("r-instructions").replaceChildren(...parts);
+  $(`${prefix}-instructions`).replaceChildren(...parts);
+}
+
+const pageUrl = (hash) => `${location.origin}${location.pathname}${hash}`;
+
+// Opens the phone's share sheet, or copies the link where there isn't one.
+async function send(title, text, url) {
+  if (navigator.share) {
+    await navigator.share({ title, text, url }).catch((error) => {
+      if (error.name !== "AbortError") say(`Couldn't share. Copy this link: ${url}`, true);
+    });
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    say(`Link copied: ${url}`);
+  } catch {
+    say(`Copy this link: ${url}`);
+  }
+}
+
+function renderRecipe(r) {
+  fillRecipe("r", r);
+  $("r-share").hidden = !canEdit;
+  $("f-invite").hidden = !isOwner;
+  $("f-invite").reset();
+  $("i-result").hidden = true;
+  $("card-link").href = `#/card/${r.id}`;
+  $("share").onclick = () => send(r.title, `${r.title}, from our Recipe Box`, pageUrl(`#/card/${r.id}`));
   $("r-actions").hidden = !canEdit;
   $("edit").onclick = () => openDraft(r);
   $("delete").onclick = async () => {
@@ -132,15 +164,20 @@ function openDraft(recipe) {
 
 function show(view) {
   for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== `view-${view}`;
+  document.body.classList.toggle("card-only", view === "card");
   window.scrollTo(0, 0);
 }
 
 function route() {
   say();
   const [, page, id] = location.hash.split("/");
-  if (page === "r") {
+  if (page === "r" || page === "card") {
     const r = recipes.find((x) => String(x.id) === id);
     if (r) {
+      if (page === "card") {
+        fillRecipe("c", r);
+        return show("card");
+      }
       renderRecipe(r);
       return show("recipe");
     }
@@ -149,7 +186,13 @@ function route() {
   if (page === "add" && canEdit) return show("add");
   if (page === "edit" && canEdit && draft) return show("edit");
   if (page === "signin") return show("signin");
-  if (page === "join" && id) return show("join");
+  if (page === "join" && id) {
+    // A sign-up link may carry the recipe that was shared: #/join/<token>/<recipe id>
+    const shared = location.hash.split("/")[3];
+    $("j-view").hidden = !shared;
+    if (shared) $("j-card").href = `#/card/${shared}`;
+    return show("join");
+  }
   renderList();
   show("list");
 }
@@ -237,7 +280,7 @@ $("signout").addEventListener("click", async () => {
 });
 
 onSubmit("f-join", async () => {
-  const token = location.hash.split("/")[2];
+  const [, , token, shared] = location.hash.split("/");
   const password = $("j-password").value;
   const { data, error } = await db.functions.invoke("recipe-join", { body: { token, password } });
   if (error) {
@@ -251,9 +294,23 @@ onSubmit("f-join", async () => {
     return say("Your login is ready. Sign in with your email and new password.");
   }
   await checkMember();
-  location.hash = "#/";
+  location.hash = shared ? `#/r/${shared}` : "#/";
 });
 
+onSubmit("f-invite", async () => {
+  say();
+  const who = $("i-email").value.trim().toLowerCase();
+  const recipeId = location.hash.split("/")[2];
+  const { data: token, error } = await db.rpc("recipe_invite", { invitee: who });
+  if (error) throw new Error("Couldn't make the sign-up link. Check the email address.");
+  const url = pageUrl(`#/join/${token}/${recipeId}`);
+  $("i-who").textContent = who;
+  $("i-link").value = url;
+  $("i-result").hidden = false;
+  $("i-send").onclick = () => send("Your Recipe Box login", "Set up your Recipe Box login and see this recipe", url);
+});
+
+$("c-print").addEventListener("click", () => window.print());
 $("e-category").replaceChildren(...CATEGORIES.map((c) => el("option", c)));
 $("search").addEventListener("input", () => {
   if (location.hash && location.hash !== "#/") location.hash = "#/";

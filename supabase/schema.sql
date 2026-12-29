@@ -1,6 +1,7 @@
 -- Recipe Box. Anyone with the site can read; only listed members can write.
 create table public.recipe_members (
   email text primary key check (email = lower(email)),
+  is_owner boolean not null default false, -- may give logins
   added_at timestamptz not null default now()
 );
 alter table public.recipe_members enable row level security;
@@ -41,5 +42,26 @@ create table public.recipe_invites (
 );
 alter table public.recipe_invites enable row level security;
 revoke all on public.recipe_invites from anon, authenticated;
+
+-- Makes a one-time sign-up link token. Only the owner may call it.
+create function public.recipe_invite(invitee text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  who text := lower(trim(invitee));
+  token text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+begin
+  if not exists (select 1 from public.recipe_members
+                 where email = lower(coalesce(auth.jwt() ->> 'email', '')) and is_owner) then
+    raise exception 'Only the owner can give logins';
+  end if;
+  if who is null or who !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
+    raise exception 'Enter a valid email address';
+  end if;
+  insert into public.recipe_invites (token_hash, email)
+  values (encode(sha256(convert_to(token, 'UTF8')), 'hex'), who);
+  return token;
+end $$;
+revoke all on function public.recipe_invite(text) from public, anon;
+grant execute on function public.recipe_invite(text) to authenticated;
 
 comment on table public.recipes is 'Family Recipe Box. When asked for a recipe, search title, category, keywords and ingredients here (ilike) and reply with only the title, ingredients and instructions (no commentary). Only return recipes stored here; if none match, say so. Instruction lines ending in a colon are section headings.';

@@ -33,9 +33,44 @@
       <ul id="r-ingredients" class="ingredients"></ul>
       <h2>Instructions</h2>
       <div id="r-instructions"></div>
+      <div id="r-share" class="share" hidden>
+        <div class="row">
+          <button id="share" type="button">Share recipe card</button>
+          <a id="card-link">Preview card</a>
+        </div>
+        <form id="f-invite" hidden>
+          <label for="i-email">Also give them a login? Enter their email</label>
+          <div class="row">
+            <input id="i-email" type="email" autocomplete="off" required>
+            <button>Make sign-up link</button>
+          </div>
+        </form>
+        <div id="i-result" hidden>
+          <label for="i-link">One-time sign-up link for <span id="i-who"></span> (14 days)</label>
+          <div class="row">
+            <input id="i-link" readonly>
+            <button id="i-send" type="button">Send it</button>
+          </div>
+        </div>
+      </div>
       <p class="actions" id="r-actions" hidden>
         <button id="edit" class="plain">Edit</button>
         <button id="delete" class="plain danger">Delete</button>
+      </p>
+    </section>
+
+    <section id="view-card" hidden>
+      <article class="card">
+        <p class="muted">From our family Recipe Box</p>
+        <h1 id="c-title"></h1>
+        <h2>Ingredients</h2>
+        <ul id="c-ingredients" class="ingredients"></ul>
+        <h2>Instructions</h2>
+        <div id="c-instructions"></div>
+      </article>
+      <p class="actions">
+        <button id="c-print" type="button" class="plain">Print</button>
+        <a href="#/">All recipes</a>
       </p>
     </section>
 
@@ -91,6 +126,7 @@
         <input id="j-password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
         <button>Create my login</button>
       </form>
+      <p id="j-view" hidden><a id="j-card">Just view the recipe, no login</a></p>
     </section>
 
     <section id="view-signin" hidden>
