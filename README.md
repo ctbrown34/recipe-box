@@ -16,7 +16,8 @@ Nothing appears here unless someone on the member list saved it.
 - **Share one:** signed in, open a recipe and choose *Share recipe card*. The card link shows just that recipe,
   no login needed. The owner can also make a one-time sign-up link there for someone who should get a login.
 
-- **Shop for one:** signed in, open a recipe and choose *Add to grocery list* to send its ingredients to Todoist.
+- **Shop for one:** signed in, open a recipe and choose *Add to grocery list* to send its ingredients to Todoist
+  (ingredient as the item, quantity underneath).
   Works for the owner and for members who share that Todoist list.
 
 ## Ask Claude instead
