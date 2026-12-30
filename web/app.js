@@ -12,6 +12,7 @@ let recipes = [];
 let picked = ""; // category chip
 let canEdit = false;
 let isOwner = false; // only the owner can give logins
+let canShop = false; // may send ingredients to the grocery list
 let draft = null; // what the edit form is working on
 
 const say = (message = "", isError = false) => {
@@ -36,7 +37,9 @@ async function checkMember() {
   const { data: { session } } = await db.auth.getSession();
   canEdit = false;
   isOwner = false;
+  canShop = false;
   if (session) {
+    canShop = (await db.rpc("recipe_can_shop")).data === true;
     const { data } = await db.from("recipe_members").select("is_owner").limit(1);
     canEdit = !!data?.length;
     isOwner = !!data?.[0]?.is_owner;
@@ -147,7 +150,7 @@ async function addToGroceries(r) {
 
 function renderRecipe(r) {
   fillRecipe("r", r);
-  $("grocery").hidden = !canEdit;
+  $("grocery").hidden = !canShop;
   $("grocery").disabled = false;
   $("grocery").onclick = () => addToGroceries(r);
   $("r-share").hidden = !canEdit;

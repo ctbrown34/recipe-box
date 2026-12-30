@@ -17,8 +17,8 @@ Nothing appears here unless someone on the member list saved it.
   no login needed. The owner can also make a one-time sign-up link there for someone who should get a login.
 
 - **Shop for one:** signed in, open a recipe and choose *Add to grocery list* to send its ingredients to Todoist
-  (ingredient as the item, quantity underneath).
-  Works for the owner and for members who share that Todoist list.
+  (ingredient as the item, quantity underneath), sorted into department sections.
+  Only the accounts you list can use it. A scheduled job also sorts items added to that list any other way.
 
 ## Ask Claude instead
 
@@ -41,7 +41,8 @@ add something like this to your Claude preferences:
    (on Vercel: root directory `web`, with `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` set).
 
 For the grocery button: `supabase functions deploy recipe-grocery`, add a `TODOIST_API_TOKEN` secret, and
-`insert into public.recipe_settings values ('grocery_project_id', 'YOUR-TODOIST-PROJECT-ID');`
+then run
+[`supabase/grocery.sql`](supabase/grocery.sql) with your own values.
 
 ## Adding a family member
 

@@ -70,4 +70,16 @@ alter table public.recipe_settings enable row level security;
 revoke all on public.recipe_settings from anon, authenticated;
 grant select on public.recipe_settings to service_role;
 
+-- True only for a signed-in account that may send items to the grocery list.
+create function public.recipe_can_shop() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.recipe_settings s
+    where s.key = 'grocery_emails'
+      and lower(coalesce(auth.jwt() ->> 'email', '')) = any (string_to_array(s.value, ','))
+  );
+$$;
+revoke all on function public.recipe_can_shop() from public, anon;
+grant execute on function public.recipe_can_shop() to authenticated, service_role;
+
 comment on table public.recipes is 'Family Recipe Box. When asked for a recipe, search title, category, keywords and ingredients here (ilike) and reply with only the title, ingredients and instructions (no commentary). Only return recipes stored here; if none match, say so. Instruction lines ending in a colon are section headings.';
