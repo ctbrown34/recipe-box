@@ -131,8 +131,25 @@ async function send(title, text, url) {
   }
 }
 
+async function addToGroceries(r) {
+  const count = r.ingredients.filter((i) => !i.trim().endsWith(":")).length;
+  if (!confirm(`Add ${count} ingredients to the grocery list?`)) return;
+  $("grocery").disabled = true;
+  say("Adding to the grocery list…");
+  const { data, error } = await db.functions.invoke("recipe-grocery", { body: { recipe_id: r.id } });
+  if (error) {
+    const detail = await error.context?.json?.().catch(() => null);
+    $("grocery").disabled = false;
+    return say(detail?.error ?? "Couldn't reach the grocery list.", true);
+  }
+  say(`Added ${data.added} ingredients to the grocery list.`);
+}
+
 function renderRecipe(r) {
   fillRecipe("r", r);
+  $("grocery").hidden = !canEdit;
+  $("grocery").disabled = false;
+  $("grocery").onclick = () => addToGroceries(r);
   $("r-share").hidden = !canEdit;
   $("f-invite").hidden = !isOwner;
   $("f-invite").reset();

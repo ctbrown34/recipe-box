@@ -16,6 +16,9 @@ Nothing appears here unless someone on the member list saved it.
 - **Share one:** signed in, open a recipe and choose *Share recipe card*. The card link shows just that recipe,
   no login needed. The owner can also make a one-time sign-up link there for someone who should get a login.
 
+- **Shop for one:** signed in, open a recipe and choose *Add to grocery list* to send its ingredients to Todoist.
+  Works for the owner and for members who share that Todoist list.
+
 ## Ask Claude instead
 
 With the Supabase connector enabled in Claude, you can ask for a recipe in chat. To make Claude look here,
@@ -35,6 +38,9 @@ add something like this to your Claude preferences:
    secret under **Edge Functions → Secrets** (billed by Anthropic per use).
 5. Copy `web/config.example.js` to `web/config.js`, fill it in, and deploy `web/` to any static host
    (on Vercel: root directory `web`, with `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` set).
+
+For the grocery button: `supabase functions deploy recipe-grocery`, add a `TODOIST_API_TOKEN` secret, and
+`insert into public.recipe_settings values ('grocery_project_id', 'YOUR-TODOIST-PROJECT-ID');`
 
 ## Adding a family member
 

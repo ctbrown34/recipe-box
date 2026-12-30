@@ -36,5 +36,6 @@ form > button { margin-top: .75rem; }
 .danger { color: #c0392b !important; }
 .muted { color: var(--muted); overflow-wrap: anywhere; }
 #status:empty { display: none; }
+#status { position: sticky; top: 4.5rem; background: var(--bg); }
 #status.error { color: #c0392b; }
-@media print { header, .searchbar, .actions, .share, #status { display: none; } .card { border: 0; padding: 0; } body { background: #fff; color: #000; } }
+@media print { #grocery, header, .searchbar, .actions, .share, #status { display: none; } .card { border: 0; padding: 0; } body { background: #fff; color: #000; } }

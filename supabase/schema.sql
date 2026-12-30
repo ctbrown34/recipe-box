@@ -64,4 +64,10 @@ end $$;
 revoke all on function public.recipe_invite(text) from public, anon;
 grant execute on function public.recipe_invite(text) to authenticated;
 
+-- Private settings for the functions (grocery_project_id); only the service role reads it.
+create table public.recipe_settings (key text primary key, value text not null);
+alter table public.recipe_settings enable row level security;
+revoke all on public.recipe_settings from anon, authenticated;
+grant select on public.recipe_settings to service_role;
+
 comment on table public.recipes is 'Family Recipe Box. When asked for a recipe, search title, category, keywords and ingredients here (ilike) and reply with only the title, ingredients and instructions (no commentary). Only return recipes stored here; if none match, say so. Instruction lines ending in a colon are section headings.';
