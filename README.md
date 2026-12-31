@@ -6,6 +6,9 @@ Nothing appears here unless someone on the member list saved it.
 
 **Site:** https://recipe-box-mocha-three.vercel.app
 
+**Were you sent this?** Open the project in Claude Code and ask Claude to read [`START-HERE.md`](START-HERE.md).
+It walks you through using this site or building your own.
+
 ## Using it
 
 - **Find a recipe:** open the site and use the search bar at the top, or pick a category. Search covers titles,
